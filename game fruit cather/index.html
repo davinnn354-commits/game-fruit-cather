@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Penjaga Buah - Siap Main</title>
+    <style>
+        /* Variabel CSS untuk mengatur tema warna */
+        :root {
+            --bg-luar: #1b3320;
+            --langit-atas: #64b5f6;
+            --langit-bawah: #e3f2fd;
+            --rumput-atas: #66bb6a;
+            --rumput-bawah: #388e3c;
+            --warna-kartu: #fffde7;
+            --warna-border: #795548;
+            --warna-teks: #3e2723;
+            --warna-tombol: #ff9800;
+            --bayangan-tombol: #e65100;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-luar);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+            transition: background 0.3s;
+        }
+
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 800px;
+            background: linear-gradient(
+                180deg,
+                var(--langit-atas) 0%,
+                var(--langit-bawah) 68%,
+                var(--rumput-atas) 68%,
+                var(--rumput-bawah) 100%
+            );
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #hud {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.92);
+            border: 3px solid var(--warna-border);
+            border-radius: 14px;
+            padding: 8px 14px;
+            font-weight: 800;
+            color: var(--warna-teks);
+            font-size: 15px;
+            z-index: 10;
+        }
+
+        #theme-toggle-btn {
+            position: absolute;
+            bottom: 28px;
+            right: 14px;
+            width: auto;
+            padding: 8px 12px;
+            font-size: 14px;
+            border-radius: 10px;
+            z-index: 25;
+        }
+
+        #theme-panel {
+            position: absolute;
+            bottom: 75px;
+            right: 14px;
+            background: var(--warna-kartu);
+            border: 3px solid var(--warna-border);
+            border-radius: 14px;
+            padding: 14px;
+            width: 230px;
+            color: var(--warna-teks);
+            font-size: 13px;
+            z-index: 25;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            text-align: left;
+        }
+
+        #theme-panel h3 {
+            margin-bottom: 10px;
+            font-size: 15px;
+            border-bottom: 2px solid var(--warna-border);
+            padding-bottom: 4px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .preset-btns {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .preset-btns button {
+            padding: 6px 4px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(20, 35, 22, 0.85);
+            backdrop-filter: blur(3px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            text-align: center;
+            z-index: 20;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .card {
+            background: var(--warna-kartu);
+            color: var(--warna-teks);
+            border: 4px solid var(--warna-border);
+            border-radius: 20px;
+            padding: 26px 20px;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            animation: popIn 0.25s ease-out;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        h1 {
+            color: #2e7d32;
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        /* Gaya Khusus Judul & Kotak Game Over */
+        .gameover-title {
+            color: #d32f2f;
+            font-size: 30px;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .gameover-reason {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #ef9a9a;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 14px;
+        }
+
+        .gameover-stats {
+            background: rgba(255, 249, 196, 0.8);
+            border: 2px solid #fbc02d;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 18px;
+        }
+
+        p {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .rules {
+            background: rgba(255, 249, 196, 0.7);
+            border: 2px dashed #fbc02d;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 13px;
+            text-align: left;
+            line-height: 1.8;
+            margin-bottom: 18px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            font-weight: 800;
+            background: var(--warna-tombol);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--bayangan-tombol);
+            transition: transform 0.1s;
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--bayangan-tombol);
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+        <div>🏆 <span id="score">0</span></div>
+        <div>👑 <span id="best">0</span></div>
+        <div id="lives">❤️❤️❤️</div>
+    </div>
+
+    <!-- Tombol & Panel Pengubah Tampilan CSS -->
+    <button id="theme-toggle-btn">🎨 Ubah Tema</button>
+    <div id="theme-panel" class="hidden">
+        <h3>🎨 Ubah Tampilan</h3>
+        <div class="setting-row">
+            <label for="pick-sky">Warna Langit:</label>
+            <input type="color" id="pick-sky" value="#64b5f6">
+        </div>
+        <div class="setting-row">
+            <label for="pick-grass">Warna Rumput:</label>
+            <input type="color" id="pick-grass" value="#66bb6a">
+        </div>
+        <div class="setting-row">
+            <label for="pick-btn">Warna Tombol:</label>
+            <input type="color" id="pick-btn" value="#ff9800">
+        </div>
+        <div class="setting-row">
+            <label for="pick-basket">Keranjang:</label>
+            <input type="color" id="pick-basket" value="#a1662f">
+        </div>
+        <div class="preset-btns">
+            <button type="button" data-preset="siang">☀️ Siang</button>
+            <button type="button" data-preset="sore">🌅 Sore</button>
+            <button type="button" data-preset="malam">🌙 Malam</button>
+        </div>
+    </div>
+
+    <!-- Menu Awal -->
+    <div id="start-screen" class="overlay">
+        <div class="card">
+            <h1>🧺 Penjaga Buah</h1>
+            <p>Tangkap semua buah yang jatuh ke dalam keranjangmu. Jangan biarkan satu pun jatuh ke tanah!</p>
+            <div class="rules">
+                🍎🍊🍌🍇🍓 Tangkap Buah (+10 poin)<br>
+                💖 Hati Tambahan (+1 ❤️, maks 5)<br>
+                ⚠️ <b>Buah jatuh ke tanah = -1 ❤️</b><br>
+                💣 Tertangkap Bom = -1 ❤️
+            </div>
+            <button id="start-btn">MULAI MAIN</button>
+        </div>
+    </div>
+
+    <!-- Layar Game Over -->
+    <div id="gameover-screen" class="overlay hidden">
+        <div class="card">
+            <h1 class="gameover-title">💀 GAME OVER</h1>
+            <div class="gameover-reason" id="gameover-reason">Nyawa kamu telah habis!</div>
+            <div class="gameover-stats">
+                Skor Akhir: <b id="final-score" style="color:#e65100; font-size: 20px;">0</b><br>
+                Rekor Terbaik: <b id="final-best" style="color:#2e7d32;">0</b><br>
+                Buah Tertangkap: <b id="final-caught">0</b>
+            </div>
+            <button id="restart-btn">MAIN LAGI</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const root = document.documentElement;
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const themePanel = document.getElementById('theme-panel');
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('game-wrapper');
+
+    const hud = document.getElementById('hud');
+    const startScreen = document.getElementById('start-screen');
+    const gameoverScreen = document.getElementById('gameover-screen');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const livesEl = document.getElementById('lives');
+
+    let basketColor = '#a1662f';
+
+    // Buka/Tutup Panel Tema
+    themeToggleBtn.addEventListener('click', () => {
+        themePanel.classList.toggle('hidden');
+    });
+
+    // Color Picker
+    document.getElementById('pick-sky').addEventListener('input', (e) => {
+        root.style.setProperty('--langit-atas', e.target.value);
+    });
+    document.getElementById('pick-grass').addEventListener('input', (e) => {
+        root.style.setProperty('--rumput-atas', e.target.value);
+    });
+    document.getElementById('pick-btn').addEventListener('input', (e) => {
+        root.style.setProperty('--warna-tombol', e.target.value);
+    });
+    document.getElementById('pick-basket').addEventListener('input', (e) => {
+        basketColor = e.target.value;
+    });
+
+    // Preset Tema
+    function setPreset(mode) {
+        const presets = {
+            siang: {
+                '--bg-luar': '#1b3320',
+                '--langit-atas': '#64b5f6',
+                '--langit-bawah': '#e3f2fd',
+                '--rumput-atas': '#66bb6a',
+                '--rumput-bawah': '#388e3c',
+                '--warna-tombol': '#ff9800',
+                '--bayangan-tombol': '#e65100'
+            },
+            sore: {
+                '--bg-luar': '#3e1f14',
+                '--langit-atas': '#ff7043',
+                '--langit-bawah': '#ffe082',
+                '--rumput-atas': '#8d6e63',
+                '--rumput-bawah': '#4e342e',
+                '--warna-tombol': '#e64a19',
+                '--bayangan-tombol': '#bf360c'
+            },
+            malam: {
+                '--bg-luar': '#090d16',
+                '--langit-atas': '#0f172a',
+                '--langit-bawah': '#1e293b',
+                '--rumput-atas': '#14532d',
+                '--rumput-bawah': '#052e16',
+                '--warna-tombol': '#0284c7',
+                '--bayangan-tombol': '#0369a1'
+            }
+        };
+        const selected = presets[mode];
+        if (!selected) return;
+        Object.keys(selected).forEach(key => {
+            root.style.setProperty(key, selected[key]);
+        });
+    }
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const mode = btn.dataset.preset;
+            if (mode) setPreset(mode);
+        });
+    });
+
+    // Logika Game
+    let width = 400;
+    let height = 700;
+    let running = false;
+    let score = 0;
+    let fruitsCaught = 0;
+    let best = 0;
+    try {
+        best = parseInt(localStorage.getItem('penjagaBuahBest') || '0', 10) || 0;
+    } catch (e) {}
+    let lives = 3;
+    const MAX_LIVES = 5;
+    let shakeTimer = 0;
+
+    const basket = { x: 200, y: 620, w: 96, h: 46 };
+    let items = [];
+    let popups = [];
+
+    function resize() {
+        width = wrapper.clientWidth || window.innerWidth;
+        height = wrapper.clientHeight || window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        basket.y = height - 70;
+        if (basket.x > width - basket.w / 2) basket.x = width / 2;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const keys = { left: false, right: false };
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+    });
+    window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    function moveBasket(clientX) {
+        if (!running) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        basket.x = Math.max(basket.w / 2 + 6, Math.min(width - basket.w / 2 - 6, x));
+    }
+
+    canvas.addEventListener('mousemove', (e) => moveBasket(e.clientX));
+    canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) moveBasket(e.touches[0].clientX);
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) moveBasket(e.touches[0].clientX);
+    }, { passive: true });
+
+    let audioCtx = null;
+    function playSound(freq, type = 'sine', dur = 0.14) {
+        try {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+    }
+
+    function playGameOverSound() {
+        playSound(300, 'sawtooth', 0.2);
+        setTimeout(() => playSound(220, 'sawtooth', 0.25), 180);
+        setTimeout(() => playSound(140, 'sawtooth', 0.4), 360);
+    }
+
+    const FRUITS = ['🍎', '🍊', '🍌', '🍇', '🍓', '🍉', '🍑'];
+
+    function spawnItem() {
+        const r = Math.random();
+        const x = 32 + Math.random() * (width - 64);
+        const speed = 2.6 + Math.min(score / 350, 3.5) + Math.random() * 1.1;
+
+        if (r < 0.06 && lives < MAX_LIVES) {
+            items.push({ x, y: -25, vy: speed, emoji: '💖', kind: 'heart' });
+        } else if (r < 0.22) {
+            items.push({ x, y: -25, vy: speed * 1.05, emoji: '💣', kind: 'bomb' });
+        } else {
+            const emoji = FRUITS[Math.floor(Math.random() * FRUITS.length)];
+            items.push({ x, y: -25, vy: speed, emoji, kind: 'fruit' });
+        }
+    }
+
+    function addPopup(x, y, text, color) {
+        popups.push({ x, y, text, color, life: 1 });
+    }
+
+    function loseLife(x, y, label, gameOverReason) {
+        lives--;
+        shakeTimer = 12;
+        playSound(150, 'sawtooth', 0.28);
+        addPopup(x, y, label, '#d50000');
+        updateHUD();
+        if (lives <= 0) {
+            triggerGameOver(gameOverReason);
+        }
+    }
+
+    function updateHUD() {
+        scoreEl.textContent = score.toString();
+        if (score > best) {
+            best = score;
+            try { localStorage.setItem('penjagaBuahBest', best.toString()); } catch (e) {}
+        }
+        bestEl.textContent = best.toString();
+        livesEl.textContent = lives > 0 ? '❤️'.repeat(lives) : '💔';
+    }
+
+    function startGame() {
+        resize();
+        score = 0;
+        fruitsCaught = 0;
+        lives = 3;
+        items = [];
+        popups = [];
+        shakeTimer = 0;
+        basket.x = width / 2;
+        themePanel.classList.add('hidden');
+        updateHUD();
+
+        startScreen.classList.add('hidden');
+        gameoverScreen.classList.add('hidden');
+        hud.classList.remove('hidden');
+
+        running = true;
+        lastTime = performance.now();
+        spawnTimer = 0;
+        requestAnimationFrame(loop);
+    }
+
+    function triggerGameOver(reasonText) {
+        running = false;
+        playGameOverSound();
+        document.getElementById('gameover-reason').textContent = reasonText;
+        document.getElementById('final-score').textContent = score.toString();
+        document.getElementById('final-best').textContent = best.toString();
+        document.getElementById('final-caught').textContent = fruitsCaught.toString();
+        hud.classList.add('hidden');
+        gameoverScreen.classList.remove('hidden');
+    }
+
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('restart-btn').addEventListener('click', startGame);
+
+    function drawBasket() {
+        const { x, y, w, h } = basket;
+
+        ctx.fillStyle = '#3e2723';
+        ctx.beginPath();
+        ctx.ellipse(x, y - h / 2, w / 2, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = basketColor;
+        ctx.strokeStyle = '#3e2723';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x - w / 2, y - h / 2);
+        ctx.lineTo(x + w / 2, y - h / 2);
+        ctx.lineTo(x + w * 0.36, y + h / 2);
+        ctx.lineTo(x - w * 0.36, y + h / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#d79e63';
+        ctx.fillRect(x - w / 2 - 4, y - h / 2 - 5, w + 8, 9);
+        ctx.strokeRect(x - w / 2 - 4, y - h / 2 - 5, w + 8, 9);
+    }
+
+    let lastTime = 0;
+    let spawnTimer = 0;
+
+    function loop(now) {
+        if (!running) return;
+        const dt = Math.min(now - lastTime, 50);
+        lastTime = now;
+
+        if (keys.left) basket.x -= 8.5;
+        if (keys.right) basket.x += 8.5;
+        basket.x = Math.max(basket.w / 2 + 6, Math.min(width - basket.w / 2 - 6, basket.x));
+
+        const spawnInterval = Math.max(550, 1050 - score * 0.3);
+        spawnTimer += dt;
+        if (spawnTimer >= spawnInterval) {
+            spawnItem();
+            spawnTimer = 0;
+        }
+
+        ctx.save();
+        if (shakeTimer > 0) {
+            shakeTimer--;
+            ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+        }
+
+        ctx.clearRect(-20, -20, width + 40, height + 40);
+
+        const groundY = height - 22;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+        ctx.fillRect(0, groundY, width, 22);
+
+        ctx.font = '34px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let i = items.length - 1; i >= 0; i--) {
+            const it = items[i];
+            it.y += it.vy;
+            ctx.fillText(it.emoji, it.x, it.y);
+
+            const inX = Math.abs(it.x - basket.x) < basket.w / 2 + 6;
+            const inY = it.y >= basket.y - basket.h / 2 - 6 && it.y <= basket.y + 14;
+
+            if (inX && inY) {
+                if (it.kind === 'fruit') {
+                    score += 10;
+                    fruitsCaught++;
+                    playSound(540, 'sine', 0.12);
+                    addPopup(it.x, basket.y - 28, '+10', '#1b5e20');
+                    updateHUD();
+                } else if (it.kind === 'heart') {
+                    if (lives < MAX_LIVES) lives++;
+                    playSound(780, 'triangle', 0.2);
+                    addPopup(it.x, basket.y - 30, '+1 ❤️', '#e91e63');
+                    updateHUD();
+                } else if (it.kind === 'bomb') {
+                    items.splice(i, 1);
+                    loseLife(it.x, basket.y - 28, '💣 -1 ❤️', '💥 Kamu menangkap bom hingga nyawamu habis!');
+                    if (!running) { ctx.restore(); return; }
+                    continue;
+                }
+                items.splice(i, 1);
+                continue;
+            }
+
+            if (it.y >= groundY - 8) {
+                items.splice(i, 1);
+                if (it.kind === 'fruit') {
+                    loseLife(it.x, groundY - 24, 'Jatuh! -1 ❤️', '🍎 Terlalu banyak buah yang jatuh ke tanah!');
+                    if (!running) { ctx.restore(); return; }
+                }
+            }
+        }
+
+        drawBasket();
+
+        ctx.font = 'bold 17px Segoe UI';
+        for (let i = popups.length - 1; i >= 0; i--) {
+            const p = popups[i];
+            p.y -= 1.3;
+            p.life -= 0.028;
+            if (p.life <= 0) {
+                popups.splice(i, 1);
+                continue;
+            }
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.fillText(p.text, p.x, p.y);
+            ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+        requestAnimationFrame(loop);
+    }
+
+    bestEl.textContent = best.toString();
+});
+</script>
+</body>
+</html>

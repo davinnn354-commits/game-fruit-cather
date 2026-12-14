@@ -1,0 +1,211 @@
+/* :root menyimpan Variabel CSS global agar warna mudah diubah lewat kode JS/TS */
+:root {
+    --bg-luar: #1b3320;
+    --langit-atas: #64b5f6;
+    --langit-bawah: #e3f2fd;
+    --rumput-atas: #66bb6a;
+    --rumput-bawah: #388e3c;
+    --warna-kartu: #fffde7;
+    --warna-border: #795548;
+    --warna-teks: #3e2723;
+    --warna-tombol: #ff9800;
+    --bayangan-tombol: #e65100;
+}
+
+/* Reset margin/padding bawaan browser & matikan seleksi teks agar nyaman saat main */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Mengatur posisi kotak game tepat di tengah layar & mencegah layar ikut ter-scroll di HP */
+body {
+    background: var(--bg-luar);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    touch-action: none;
+    transition: background 0.3s;
+}
+
+/* Area permainan utama dengan gradasi warna langit (0%-68%) dan rumput (68%-100%) */
+#game-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 100vh;
+    max-height: 800px;
+    background: linear-gradient(
+        180deg,
+        var(--langit-atas) 0%,
+        var(--langit-bawah) 68%,
+        var(--rumput-atas) 68%,
+        var(--rumput-bawah) 100%
+    );
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+/* Membuat elemen canvas mengisi penuh kotak #game-wrapper */
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Papan skor & nyawa melayang di bagian atas (z-index: 10 agar berada di atas canvas) */
+#hud {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.92);
+    border: 3px solid var(--warna-border);
+    border-radius: 14px;
+    padding: 8px 14px;
+    font-weight: 800;
+    color: var(--warna-teks);
+    font-size: 15px;
+    z-index: 10;
+}
+
+/* Tombol buka panel tema di pojok kanan bawah (z-index: 25 agar selalu bisa diklik) */
+#theme-toggle-btn {
+    position: absolute;
+    bottom: 28px;
+    right: 14px;
+    width: auto;
+    padding: 8px 12px;
+    font-size: 14px;
+    border-radius: 10px;
+    z-index: 25;
+}
+
+/* Kotak panel pengaturan warna yang muncul di atas tombol tema */
+#theme-panel {
+    position: absolute;
+    bottom: 75px;
+    right: 14px;
+    background: var(--warna-kartu);
+    border: 3px solid var(--warna-border);
+    border-radius: 14px;
+    padding: 14px;
+    width: 230px;
+    color: var(--warna-teks);
+    font-size: 13px;
+    z-index: 25;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    text-align: left;
+}
+
+#theme-panel h3 {
+    margin-bottom: 10px;
+    font-size: 15px;
+    border-bottom: 2px solid var(--warna-border);
+    padding-bottom: 4px;
+}
+
+/* Merapikan label teks di kiri dan kotak pilih warna di kanan */
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.preset-btns {
+    display: flex;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.preset-btns button {
+    padding: 6px 4px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+/* Lapisan latar gelap transparan untuk layar Menu Awal dan Game Over */
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 35, 22, 0.82);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 20;
+}
+
+/* Class pembantu untuk menyembunyikan elemen HTML */
+.hidden {
+    display: none !important;
+}
+
+/* Desain kotak dialog di tengah menu awal dan game over */
+.card {
+    background: var(--warna-kartu);
+    color: var(--warna-teks);
+    border: 4px solid var(--warna-border);
+    border-radius: 20px;
+    padding: 26px 20px;
+    width: 100%;
+    max-width: 350px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+h1 {
+    color: #2e7d32;
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+
+.rules {
+    background: rgba(255, 249, 196, 0.7);
+    border: 2px dashed #fbc02d;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    text-align: left;
+    line-height: 1.8;
+    margin-bottom: 18px;
+}
+
+/* Gaya tombol 3D dengan efek bayangan bawah */
+button {
+    width: 100%;
+    padding: 14px;
+    font-size: 18px;
+    font-weight: 800;
+    background: var(--warna-tombol);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--bayangan-tombol);
+    transition: transform 0.1s;
+}
+
+/* Efek tombol tertekan ke bawah saat diklik */
+button:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--bayangan-tombol);
+}
